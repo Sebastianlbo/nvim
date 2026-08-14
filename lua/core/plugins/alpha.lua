@@ -355,6 +355,18 @@ return {
 					highlight_alpha_keys(buf)
 				end)
 
+				-- Auto-cycle header twice on startup
+				vim.defer_fn(function()
+					if vim.api.nvim_buf_is_valid(buf) then
+						_G.alpha_cycle_header()
+					end
+				end, 150)
+				vim.defer_fn(function()
+					if vim.api.nvim_buf_is_valid(buf) then
+						_G.alpha_cycle_header()
+					end
+				end, 300)
+
 				-- Disable cursor movement with j/k/l in the Alpha buffer (leave 'h' usable for Cheatsheet)
 				for _, key in ipairs({ "j", "k", "l", "h" }) do
 					vim.keymap.set("n", key, "<Nop>", {
