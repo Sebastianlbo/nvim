@@ -94,6 +94,12 @@ M.general = {
 			end,
 			"LSP formatting",
 		},
+		["<leader>rm"] = {
+			function()
+				require("utils.md_picker").open()
+			end,
+			"Readme Picker",
+		},
 		["<leader>sv"] = { "<cmd>vs<CR>", "Split window vertically" },
 		["<leader>sh"] = { "<cmd>sp<CR>", "Split window horizontally" },
 	},
