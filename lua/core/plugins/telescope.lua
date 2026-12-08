@@ -44,7 +44,7 @@ return {
 						["<C-j>"] = actions.preview_scrolling_down,
 					},
 				},
-				file_ignore_patterns = { "node_modules", "%.git", ".venv" },
+				file_ignore_patterns = { "node_modules", "%.git/", ".venv" },
 				path_display = { "filename_first", "truncate = 3", "smart" },
 			},
 			pickers = {
