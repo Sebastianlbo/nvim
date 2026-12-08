@@ -11,10 +11,12 @@ utils.load_mappings("general")
 require("core.abbreviations")
 
 -------------------------------------- plugins -----------------------------------------
-local excluded = { codexnvim }
-local plugins = utils.build_plugin_list(nil, { excluded = excluded })
-
-require("lazy").setup(plugins, utils.lazy_nvim)
+local lazy_opts = require("core.lazy_opts")
+lazy_opts.spec = {
+	{ import = "core.plugins" },
+	{ import = "add_plugins" },
+}
+require("lazy").setup(lazy_opts)
 
 -------------------------------------- options ------------------------------------------
 opt.laststatus = 3
