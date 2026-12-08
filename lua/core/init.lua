@@ -92,6 +92,13 @@ autocmd("FileType", {
 	end,
 })
 
+-- disable command history window (q:)
+autocmd("CmdWinEnter", {
+	callback = function()
+		vim.api.nvim_win_close(0, true)
+	end,
+})
+
 -- which keys off in terminal buffer
 autocmd("TermOpen", {
 	callback = function(ev)
