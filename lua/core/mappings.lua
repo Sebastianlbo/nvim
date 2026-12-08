@@ -403,13 +403,11 @@ M.telescope = {
 		},
 		["<leader>tjd"] = {
 			function()
-				vim.ui.input({ prompt = "Directory: ", completion = "dir" }, function(dir)
-					if dir and dir ~= "" then
-						require("telescope.builtin").find_files({
-							search_dirs = { dir },
-							prompt_title = "Find Files in " .. dir,
-						})
-					end
+				require("utils.dir_picker").pick_directory(function(dir)
+					require("telescope.builtin").find_files({
+						search_dirs = { dir },
+						prompt_title = "Find Files in " .. dir,
+					})
 				end)
 			end,
 			"Find Files in directory",
@@ -435,13 +433,11 @@ M.telescope = {
 		},
 		["<leader>twd"] = {
 			function()
-				vim.ui.input({ prompt = "Directory: ", completion = "dir" }, function(dir)
-					if dir and dir ~= "" then
-						require("telescope.builtin").live_grep({
-							search_dirs = { dir },
-							prompt_title = "Live Grep in " .. dir,
-						})
-					end
+				require("utils.dir_picker").pick_directory(function(dir)
+					require("telescope.builtin").live_grep({
+						search_dirs = { dir },
+						prompt_title = "Live Grep in " .. dir,
+					})
 				end)
 			end,
 			"Live Grep in directory",
