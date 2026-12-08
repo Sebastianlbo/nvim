@@ -614,6 +614,21 @@ M.diffview = {
 		["<leader>gdm"] = { "<cmd>DiffviewOpen origin/main<CR>", "Git Diff vs origin/main" },
 		["<leader>gda"] = { "<cmd>DiffviewOpen <CR>", "Git Diff files All" },
 		["<leader>gds"] = { "<cmd>DiffviewOpen --cached<CR>", "Git Diff Staged All" },
+		["<leader>gdb"] = {
+			function()
+				local branches = vim.fn.systemlist("git branch -a --format='%(refname:short)'")
+				if vim.v.shell_error ~= 0 then
+					vim.notify("Not a git repository", vim.log.levels.ERROR)
+					return
+				end
+				vim.ui.select(branches, { prompt = "Diff against branch:" }, function(branch)
+					if branch then
+						vim.cmd("DiffviewOpen " .. branch .. " -u")
+					end
+				end)
+			end,
+			"Git Diff vs selected branch",
+		},
 	},
 }
 

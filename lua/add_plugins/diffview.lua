@@ -19,9 +19,42 @@ return {
   opts = {
     enhanced_diff_hl = true,
     use_icons = true,
-    view = { merge_tool = { layout = "diff3_mixed" } },
-    file_panel = { listing_style = "tree" },
+    view = {
+      default = { layout = "diff2_vertical", winbar_info = true },
+      merge_tool = { layout = "diff3_mixed", winbar_info = true },
+      file_history = { layout = "diff2_vertical", winbar_info = true },
+    },
+    file_panel = {
+      listing_style = "tree",
+      win_config = { width = 80 },
+    },
     file_history_panel = { use_icons = true },
+    keymaps = {
+      file_panel = {
+        { "n", "<BS>", function() require("diffview.actions").close_fold() end, { desc = "Collapse fold" } },
+      },
+    },
+    hooks = {
+      diff_buf_read = function(bufnr)
+        vim.b[bufnr].diffview_buf = true
+      end,
+      diff_buf_win_enter = function(_, winid, ctx)
+        if ctx.symbol == "a" then
+          local lib = require("diffview.lib")
+          local view = lib.get_current_view()
+          if view and view.panel and view.panel.rev_pretty_name then
+            vim.wo[winid].winbar = " " .. view.panel.rev_pretty_name:upper()
+          end
+        end
+      end,
+      view_closed = function()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.b[buf].diffview_buf then
+            vim.api.nvim_buf_delete(buf, { force = true })
+          end
+        end
+      end,
+    },
   },
 
   config = function(_, opts)
