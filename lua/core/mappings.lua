@@ -670,7 +670,7 @@ M.claudecode = {
 	},
 
 	v = {
-		["<leader>cs"] = { "<cmd>ClaudeCodeSend<cr>", "Claude Send" },
+		["<leader>cs"] = { "<cmd>ClaudeCodeSend<cr><cmd>lua vim.defer_fn(function() vim.cmd('ClaudeCodeFocus') end, 200)<cr>", "Claude Send" },
 	},
 }
 
