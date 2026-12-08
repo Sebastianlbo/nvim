@@ -1,14 +1,13 @@
 return {
   "williamboman/mason.nvim",
 
-  cmd = { "Mason", "MasonInstall", "MasonInstallAll", "MasonUpdate" },
+  lazy = false,
 
   opts = {
     ensure_installed = {
       "lua-language-server",
       "texlab",
       "basedpyright",
-      "pyright",
       "json-lsp",
       "sqlls",
       "ruff",
