@@ -58,7 +58,6 @@ return {
 		vim.api.nvim_create_autocmd("TermOpen", {
 			pattern = "*claude*",
 			callback = function(ev)
-				vim.keymap.set("n", "<Esc>", "<cmd>ClaudeCode<CR>", { buffer = ev.buf, silent = true })
 				vim.keymap.set("t", "<C-Esc>", "<C-\\><C-N>", { buffer = ev.buf, silent = true })
 
 				local approval_patterns = {
