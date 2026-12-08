@@ -477,10 +477,121 @@ M.nvterm = {
 		},
 		["<leader>i"] = {
 			function()
-				local ok, term = pcall(require, "nvterm.terminal")
-				if ok and term and term.toggle then
-					term.toggle("float")
+				-- Shared geometry matching snacks.nvim math (used by Claude window)
+				local function snacks_geom()
+					local pw, ph = vim.o.columns, vim.o.lines
+					local w = math.floor(pw * 0.75) - 2 -- subtract border L+R
+					local h = math.floor(ph * 0.75) - 2 -- subtract border T+B
+					local col = math.floor(pw * 0.125) + 1 -- + border_left
+					local row = math.floor(ph * 0.125) + 1 -- + border_top
+					return { row = row, col = col, width = w, height = h }
 				end
+
+				local state = _G._claude_side_term or {}
+
+				-- Check if current buffer is a Claude Code terminal
+				local bufname = vim.api.nvim_buf_get_name(0)
+				local is_claude = bufname:lower():match("claude")
+				local is_side_term = state.term_buf and vim.api.nvim_get_current_buf() == state.term_buf
+
+				if (is_claude or is_side_term) and state.claude_win and vim.api.nvim_win_is_valid(state.claude_win) then
+					-- Toggle off: close side terminal and restore Claude
+					if state.term_win and vim.api.nvim_win_is_valid(state.term_win) then
+						vim.api.nvim_win_close(state.term_win, true)
+					end
+					local g = snacks_geom()
+					vim.api.nvim_win_set_config(state.claude_win, {
+						relative = "editor",
+						row = g.row,
+						col = g.col,
+						width = g.width,
+						height = g.height,
+					})
+					_G._claude_side_term = nil
+					return
+				end
+
+				if is_claude then
+					-- Shrink Claude to left half and open terminal on right
+					local claude_win = vim.api.nvim_get_current_win()
+					local g = snacks_geom()
+					local half_w = math.floor(g.width / 2) - 1
+
+					vim.api.nvim_win_set_config(claude_win, {
+						relative = "editor",
+						row = g.row,
+						col = g.col,
+						width = half_w,
+						height = g.height,
+					})
+
+					local term_buf = vim.api.nvim_create_buf(false, true)
+					local term_win = vim.api.nvim_open_win(term_buf, true, {
+						relative = "editor",
+						row = g.row,
+						col = g.col + half_w + 2,
+						width = half_w,
+						height = g.height,
+						border = "single",
+						style = "minimal",
+					})
+					vim.fn.termopen(vim.o.shell)
+					vim.cmd("startinsert")
+
+					_G._claude_side_term = {
+						claude_win = claude_win,
+						term_win = term_win,
+						term_buf = term_buf,
+					}
+
+					-- Auto-restore Claude when side terminal closes on its own
+					vim.api.nvim_create_autocmd("WinClosed", {
+						pattern = tostring(term_win),
+						once = true,
+						callback = function()
+							local s = _G._claude_side_term
+							if s and s.claude_win and vim.api.nvim_win_is_valid(s.claude_win) then
+								local rg = snacks_geom()
+								vim.api.nvim_win_set_config(s.claude_win, {
+									relative = "editor",
+									row = rg.row,
+									col = rg.col,
+									width = rg.width,
+									height = rg.height,
+								})
+							end
+							_G._claude_side_term = nil
+						end,
+					})
+					return
+				end
+
+				-- Default: toggle standalone floating terminal (same geometry as Claude)
+				local ft = _G._float_term or {}
+				if ft.win and vim.api.nvim_win_is_valid(ft.win) then
+					vim.api.nvim_win_close(ft.win, true)
+					_G._float_term = nil
+					return
+				end
+
+				-- Reuse existing terminal buffer if still valid
+				local g = snacks_geom()
+				local buf = (ft.buf and vim.api.nvim_buf_is_valid(ft.buf)) and ft.buf
+					or vim.api.nvim_create_buf(false, true)
+				local win = vim.api.nvim_open_win(buf, true, {
+					relative = "editor",
+					row = g.row,
+					col = g.col,
+					width = g.width,
+					height = g.height,
+					border = "single",
+					style = "minimal",
+				})
+				if not ft.buf or not vim.api.nvim_buf_is_valid(ft.buf) then
+					vim.fn.termopen(vim.o.shell)
+				end
+				vim.cmd("startinsert")
+				_G._float_term = { win = win, buf = vim.api.nvim_win_get_buf(win) }
 			end,
 			"Toggle floating term",
 		},
