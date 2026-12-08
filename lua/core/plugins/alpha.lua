@@ -368,7 +368,7 @@ return {
 				end, 300)
 
 				-- Disable cursor movement with j/k/l in the Alpha buffer (leave 'h' usable for Cheatsheet)
-				for _, key in ipairs({ "j", "k", "l", "h" }) do
+				for _, key in ipairs({ "j", "k", "l", "h", "<CR>" }) do
 					vim.keymap.set("n", key, "<Nop>", {
 						buffer = buf,
 						noremap = true,
