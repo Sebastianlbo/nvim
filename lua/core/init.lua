@@ -98,3 +98,24 @@ autocmd("TermOpen", {
 		vim.keymap.set("t", "<Space>", "<Space>", { buffer = ev.buf, nowait = true, silent = true })
 	end,
 })
+
+-- highlight todo keywords in buffers (set after colorscheme so they aren't overwritten)
+local function set_hl_keywords()
+	vim.api.nvim_set_hl(0, "HlBug", { fg = "#FF8C00", bold = true })
+	vim.api.nvim_set_hl(0, "HlReview", { fg = "#4FC3F7", bold = true })
+	vim.api.nvim_set_hl(0, "HlDeepReview", { fg = "#4FC3F7", bold = true })
+	vim.api.nvim_set_hl(0, "HlNewCode", { fg = "#FF0000", bold = true })
+	vim.api.nvim_set_hl(0, "HlPrReview", { fg = "#00FF00", bold = true })
+end
+set_hl_keywords()
+autocmd("ColorScheme", { callback = set_hl_keywords })
+
+autocmd({ "BufReadPost", "BufNewFile" }, {
+	callback = function()
+		vim.fn.matchadd("HlBug", [[\C\<BUG:]])
+		vim.fn.matchadd("HlReview", [[\C\<REVIEW:]])
+		vim.fn.matchadd("HlDeepReview", [[\C\<DEEPREVIEW:]])
+		vim.fn.matchadd("HlNewCode", [[\C\<NEW-CODE:]])
+		vim.fn.matchadd("HlPrReview", [[\C\<PR-REVIEW:]])
+	end,
+})

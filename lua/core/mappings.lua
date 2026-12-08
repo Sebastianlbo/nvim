@@ -357,8 +357,13 @@ M.telescope = {
 			"Telescope Buffers (all)",
 		},
 		["<leader>tt"] = {
-			"<cmd>TodoTelescope keywords=BUG,REVIEW,DEEPREVIEW,NEW-CODE,PR-REVIEW<CR>",
-			"Search custom todo keywords",
+			function()
+				require("telescope.builtin").grep_string({
+					search = "BUG:|REVIEW:|DEEPREVIEW:|NEW-CODE:|PR-REVIEW:",
+					use_regex = true,
+				})
+			end,
+			"Search todo keywords",
 		},
 		["<leader>tgc"] = { "<cmd>Telescope git_commits<CR>", "Telescope Git Commits" },
 		["<leader>tgd"] = { "<cmd>Telescope git_status<CR>", "Telescope Git Diff" },

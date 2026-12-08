@@ -107,6 +107,9 @@ return {
 				NvimTreeEndOfBuffer = { bg = "NONE" },
 
 				LspSignatureActiveParameter = { fg = colors.crust, bg = colors.green },
+
+			-- Remove pink background from TODO/BUG/FIXME keywords
+			Todo = { bold = true, fg = colors.flamingo, bg = "NONE" },
 			}
 		end,
 	},
