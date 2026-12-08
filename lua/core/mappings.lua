@@ -554,11 +554,11 @@ M.gitsigns = {
 			"Hunk Stage",
 		},
 
-		["<leader>hd"] = {
+		["<leader>hc"] = {
 			function()
 				require("gitsigns").preview_hunk()
 			end,
-			"Hunk Preview",
+			"Hunk Check Preview",
 		},
 
 		["<leader>hr"] = {
